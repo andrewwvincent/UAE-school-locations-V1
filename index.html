@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAE School Network - Strategic Plan</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; height: 100vh; overflow: hidden; display: flex; }
+        
+        .side-panel { width: 340px; background: #f8f9fa; border-right: 1px solid #dee2e6; overflow-y: auto; z-index: 1000; box-shadow: 2px 0 5px rgba(0,0,0,0.1); }
+        .side-panel-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; }
+        .side-panel-header h1 { font-size: 20px; margin: 0 0 5px 0; }
+        .side-panel-header p { font-size: 13px; margin: 0; opacity: 0.9; }
+        
+        .control-section { padding: 20px; border-bottom: 1px solid #dee2e6; }
+        .control-section h3 { font-size: 16px; color: #495057; margin: 0 0 15px 0; font-weight: 600; }
+        
+        .toggle-group { display: flex; flex-direction: column; gap: 10px; }
+        .toggle-btn { padding: 12px; border: 1px solid #ced4da; background: white; border-radius: 6px; font-size: 13px; cursor: pointer; transition: all 0.2s; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+        .toggle-btn:hover { background: #f8f9fa; border-color: #667eea; }
+        .toggle-btn.active { background: #667eea; color: white; border-color: #667eea; }
+        .toggle-btn .count { font-weight: 600; font-size: 14px; }
+        
+        .stats-section { background: white; padding: 15px; margin: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .stats-section h4 { font-size: 14px; color: #495057; margin: 0 0 12px 0; font-weight: 600; }
+        .stat-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f3f5; }
+        .stat-item:last-child { border-bottom: none; }
+        .stat-label { font-size: 13px; color: #6c757d; }
+        .stat-value { font-size: 16px; font-weight: 600; color: #495057; }
+        
+        .legend-section { padding: 15px; }
+        .legend-section h4 { font-size: 14px; color: #495057; margin: 0 0 12px 0; font-weight: 600; }
+        .legend-item { display: flex; align-items: center; margin: 8px 0; font-size: 13px; color: #495057; }
+        .legend-icon { width: 24px; height: 24px; border-radius: 50%; margin-right: 10px; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        .legend-icon.flagship { background: #FFD700; }
+        .legend-icon.alpha { background: #9333EA; }
+        .legend-icon.coverage { background: #10B981; }
+        
+        #map { flex: 1; height: 100vh; }
+        
+        .info-panel { padding: 10px; max-width: 300px; }
+        .info-panel h3 { margin: 0 0 10px 0; font-size: 16px; color: #495057; }
+        .field { margin: 8px 0; font-size: 13px; }
+        .field .label { color: #6c757d; font-weight: 500; }
+        .field .value { color: #495057; font-weight: 600; }
+        .field .highlight { color: #667eea; }
+    </style>
+</head>
+<body>
+    <div class="side-panel">
+        <div class="side-panel-header">
+            <h1>UAE School Network</h1>
+            <p>Strategic Expansion Plan - 122 Schools</p>
+        </div>
+        
+        <div class="control-section">
+            <h3>School Tiers</h3>
+            <div class="toggle-group">
+                <button class="toggle-btn active" id="toggle-flagship">
+                    <span>🏆 Flagship Alpha ($100k)</span>
+                    <span class="count">2</span>
+                </button>
+                <button class="toggle-btn active" id="toggle-alpha">
+                    <span>⭐ Standard Alpha ($50k)</span>
+                    <span class="count">20</span>
+                </button>
+                <button class="toggle-btn active" id="toggle-jv">
+                    <span>🎓 JV Schools ($25k)</span>
+                    <span class="count">100</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="stats-section">
+            <h4>Network Overview</h4>
+            <div class="stat-item">
+                <span class="stat-label">Total Schools</span>
+                <span class="stat-value" id="total-schools">122</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Total Capacity</span>
+                <span class="stat-value" id="total-capacity">122,000</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Annual Revenue</span>
+                <span class="stat-value" id="total-revenue">$3.70B</span>
+            </div>
+        </div>
+        
+        <div class="stats-section">
+            <h4>By City</h4>
+            <div class="stat-item">
+                <span class="stat-label">Dubai</span>
+                <span class="stat-value">77</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Abu Dhabi</span>
+                <span class="stat-value">45</span>
+            </div>
+        </div>
+        
+        <div class="legend-section">
+            <h4>Legend</h4>
+            <div class="legend-item">
+                <div class="legend-icon flagship"></div>
+                <span>Flagship Alpha - $100k, 1000 students</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon alpha"></div>
+                <span>Standard Alpha - $50k, 1000 students</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon coverage"></div>
+                <span>JV School - $25k, 1000 students</span>
+            </div>
+        </div>
+    </div>
+    
+    <div id="map"></div>
+    
+    <script>
+        // Initialize map
+        const map = L.map('map').setView([24.9, 54.9], 8);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18
+        }).addTo(map);
+        
+        // Layer groups
+        const flagshipLayer = L.layerGroup().addTo(map);
+        const alphaLayer = L.layerGroup().addTo(map);
+        const jvLayer = L.layerGroup().addTo(map);
+        
+        // Custom icons
+        const flagshipIcon = L.divIcon({
+            className: 'custom-icon',
+            html: '<div style="background: #FFD700; width: 32px; height: 32px; border-radius: 50%; border: 3px solid white; box-shadow: 0 3px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 18px;">🏆</div>',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+        });
+        
+        const alphaIcon = L.divIcon({
+            className: 'custom-icon',
+            html: '<div style="background: #9333EA; width: 28px; height: 28px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 16px;">⭐</div>',
+            iconSize: [28, 28],
+            iconAnchor: [14, 14]
+        });
+        
+        const coverageIcon = L.divIcon({
+            className: 'custom-icon',
+            html: '<div style="background: #10B981; width: 20px; height: 20px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"></div>',
+            iconSize: [20, 20],
+            iconAnchor: [10, 10]
+        });
+        
+        // Load school data
+        fetch('all_schools.json')
+            .then(response => response.json())
+            .then(schools => {
+                schools.forEach(school => {
+                    let icon, layer, popupContent;
+                    
+                    if (school.type === 'Flagship Alpha') {
+                        icon = flagshipIcon;
+                        layer = flagshipLayer;
+                        popupContent = `
+                            <div class="info-panel">
+                                <h3>🏆 ${school.name}</h3>
+                                <div class="field"><span class="label">City:</span> <span class="value">${school.city}</span></div>
+                                <div class="field"><span class="label">Tuition:</span> <span class="value highlight">$${school.tuition_usd.toLocaleString()} USD</span></div>
+                                <div class="field"><span class="label">Capacity:</span> <span class="value">${school.enrollment.toLocaleString()} students</span></div>
+                                <hr style="margin: 10px 0; border: none; border-top: 1px solid #ddd;">
+                                <div class="field"><span class="label">Type:</span> <span class="value">Flagship Campus</span></div>
+                                <div class="field" style="font-size: 12px; color: #6c757d; margin-top: 8px;">${school.description}</div>
+                            </div>
+                        `;
+                    } else if (school.type === 'Standard Alpha') {
+                        icon = alphaIcon;
+                        layer = alphaLayer;
+                        popupContent = `
+                            <div class="info-panel">
+                                <h3>⭐ ${school.name}</h3>
+                                <div class="field"><span class="label">City:</span> <span class="value">${school.city}</span></div>
+                                <div class="field"><span class="label">Our Tuition:</span> <span class="value highlight">$${school.tuition_usd.toLocaleString()} USD</span></div>
+                                <div class="field"><span class="label">Capacity:</span> <span class="value">${school.enrollment.toLocaleString()} students</span></div>
+                                <hr style="margin: 10px 0; border: none; border-top: 1px solid #ddd;">
+                                <div class="field"><span class="label">Target Market:</span> <span class="value">${school.cluster_size} top schools</span></div>
+                                <div class="field"><span class="label">Market Size:</span> <span class="value highlight">${school.cluster_total_enrollment.toLocaleString()} students</span></div>
+                                <div class="field"><span class="label">Market Tuition:</span> <span class="value">$${school.cluster_tuition_min_usd.toLocaleString()} - $${school.cluster_tuition_max_usd.toLocaleString()}</span></div>
+                                <div class="field"><span class="label">Market Avg:</span> <span class="value">$${school.cluster_tuition_avg_usd.toLocaleString()} USD</span></div>
+                                <hr style="margin: 10px 0; border: none; border-top: 1px solid #ddd;">
+                                <div class="field"><span class="label">Nearest School:</span> <span class="value">${school.nearest_school}</span></div>
+                                <div class="field"><span class="label">Their Tuition:</span> <span class="value">$${school.nearest_school_tuition_usd.toLocaleString()} USD</span></div>
+                            </div>
+                        `;
+                    } else {
+                        icon = coverageIcon;
+                        layer = jvLayer;
+                        popupContent = `
+                            <div class="info-panel">
+                                <h3>🎓 ${school.name}</h3>
+                                <div class="field"><span class="label">City:</span> <span class="value">${school.city}</span></div>
+                                <div class="field"><span class="label">Tuition:</span> <span class="value highlight">$${school.tuition_usd.toLocaleString()} USD</span></div>
+                                <div class="field"><span class="label">Capacity:</span> <span class="value">${school.enrollment.toLocaleString()} students</span></div>
+                                <hr style="margin: 10px 0; border: none; border-top: 1px solid #ddd;">
+                                <div class="field" style="font-size: 12px; color: #6c757d;">${school.description}</div>
+                            </div>
+                        `;
+                    }
+                    
+                    const marker = L.marker([school.lat, school.lon], { icon: icon })
+                        .bindPopup(popupContent);
+                    
+                    layer.addLayer(marker);
+                });
+                
+                console.log(`Loaded ${schools.length} schools`);
+            })
+            .catch(err => console.error('Error loading schools:', err));
+        
+        // Toggle controls
+        let flagshipVisible = true;
+        let alphaVisible = true;
+        let jvVisible = true;
+        
+        document.getElementById('toggle-flagship').addEventListener('click', function() {
+            flagshipVisible = !flagshipVisible;
+            this.classList.toggle('active');
+            if (flagshipVisible) {
+                map.addLayer(flagshipLayer);
+            } else {
+                map.removeLayer(flagshipLayer);
+            }
+        });
+        
+        document.getElementById('toggle-alpha').addEventListener('click', function() {
+            alphaVisible = !alphaVisible;
+            this.classList.toggle('active');
+            if (alphaVisible) {
+                map.addLayer(alphaLayer);
+            } else {
+                map.removeLayer(alphaLayer);
+            }
+        });
+        
+        document.getElementById('toggle-jv').addEventListener('click', function() {
+            jvVisible = !jvVisible;
+            this.classList.toggle('active');
+            if (jvVisible) {
+                map.addLayer(jvLayer);
+            } else {
+                map.removeLayer(jvLayer);
+            }
+        });
+    </script>
+</body>
+</html>
